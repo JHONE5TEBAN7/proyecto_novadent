@@ -3,7 +3,7 @@ import db from '../db.js';
 import verifyToken from '../middlewares/auth.js';
 
 const router = express.Router();
-const appointmentStatuses = new Set(['Pendiente', 'Confirmada', 'Cancelada']);
+const appointmentStatuses = new Set(['Pendiente', 'Confirmada', 'Cancelada', 'Atendida']);
 
 function parsePositiveId(value) {
   const id = Number(value);

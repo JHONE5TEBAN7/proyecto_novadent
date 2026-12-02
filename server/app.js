@@ -9,6 +9,8 @@ import servicesRoutes from './routes/servicios.js';
 import appointmentsRoutes from './routes/appointments.js';
 import dentistsRoutes from './routes/dentists.js';
 import patientsRoutes from './routes/patients.js';
+import usersRoutes from './routes/users.js';
+import profileRoutes from './routes/profile.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,6 +36,8 @@ app.use('/api/servicios', servicesRoutes);
 app.use('/api/appointments', appointmentsRoutes);
 app.use('/api/dentists', dentistsRoutes);
 app.use('/api/patients', patientsRoutes);
+app.use('/api/users', usersRoutes);
+app.use('/api/profile', profileRoutes);
 
 app.listen(PORT, () => {
   console.log(`Servidor corriendo en http://localhost:${PORT}`);

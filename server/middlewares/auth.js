@@ -46,4 +46,18 @@ function verifyToken(req, res, next) {
   next();
 }
 
+function requireAdmin(req, res, next) {
+  const role = String(req.user?.role ?? '').trim().toLowerCase();
+
+  if (!['admin', 'administrador'].includes(role)) {
+    return res.status(403).json({
+      ok: false,
+      mensaje: 'Solo un administrador puede realizar esta acción'
+    });
+  }
+
+  next();
+}
+
 export default verifyToken;
+export { requireAdmin };

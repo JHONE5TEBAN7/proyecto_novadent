@@ -48,7 +48,7 @@ router.post('/login', async (req, res) => {
     }
 
     const accessToken = jwt.sign(
-      { id: userRecord.id, email: userRecord.email, name: userRecord.name, role: userRecord.role },
+      { id: userRecord.id, email: userRecord.email, name: userRecord.name, role: userRecord.role, dentistID: userRecord.dentistID },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '2h' }
     );
@@ -57,13 +57,57 @@ router.post('/login', async (req, res) => {
       id: userRecord.id,
       name: userRecord.name,
       email: userRecord.email,
-      role: userRecord.role
+      role: userRecord.role,
+      dentistID: userRecord.dentistID
     };
     res.json({ accessToken, user });
   } catch (error) {
     console.error('Error en login:', error);
     res.status(500).json({ message: 'Error interno del servidor' });
   }
+});
+
+router.post('/register', async (req, res) => {
+  try {
+    const { name, documentType, document, birthDate, phone, email, password, confirmPassword } = req.body;
+
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: 'Las contraseñas no coinciden' });
+    }
+    
+    if (!name || !documentType || !document || !birthDate || !phone || !email || !password) {
+      return res.status(400).json({ message: 'Todos los campos son obligatorios' });
+    }
+
+    const existingUser = await db.user.findUnique({ where: { email } });
+    if (existingUser) {
+      return res.status(409).json({ message: 'El correo ya está registrado' });
+    }
+    
+    const existingDocument = await db.user.findUnique({ where: { document } });
+    if (existingDocument) {
+      return res.status(409).json({ message: 'El documento ya está registrado' });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const newUser = await db.user.create({
+      data: {
+        name,
+        documentType,
+        document,
+        birthDate,
+        phone,
+        email,
+        passwordHash
+      }
+    });
+
+    res.status(201).json({ message: 'Usuario registrado exitosamente', userId: newUser.id });
+  } catch (error) {
+    console.error('Error en registro:', error);
+    res.status(500).json({ message: 'Error interno del servidor' });
+  }
+
 });
 
 export default router;

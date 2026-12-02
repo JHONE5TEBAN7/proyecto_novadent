@@ -31,7 +31,10 @@ model User {
   phone        String?
   birthDate    String?
   document     String?  @unique
+  documentType String?
   createdAt    DateTime @default(now())
+  dentistId    Int?    @unique
+  dentist      Dentist? @relation(fields: [dentistId], references: [id])
   patientAppointments Appointment[] @relation("PatientAppointments")
 
   @@map("users")
@@ -68,6 +71,8 @@ model Dentist {
   specialty String
   phone     String?
   active    Boolean  @default(true)
+  user User?    
+
   createdAt DateTime @default(now())
   appointments Appointment[]
 
